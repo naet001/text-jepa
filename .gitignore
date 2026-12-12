@@ -1,0 +1,28 @@
+# Checkpoints are large binaries and are NOT shipped in this repo.
+# GitHub rejects files >100 MB; generate one locally (see README).
+*.pt
+*.pth
+models/
+tokenizer.json
+training_checkpoint_*.pt
+*.tmp.pt
+
+# Datasets / tokenized corpora
+data/
+fineweb_edu_snapshot/
+tokenized_fineweb/
+*.parquet
+*.npy
+
+# Results / run artifacts
+benchmark_results.json
+benchmark_results.md
+fig_*.png
+training_history.json
+
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.ipynb_checkpoints/

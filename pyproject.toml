@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text-jepa"
+version = "0.1.0"
+description = "Text JEPA: a from-scratch Joint Embedding Predictive Architecture for text (training, inference, benchmark)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nommoh Hayab" }]
+dependencies = [
+    "torch>=2.0",
+    "numpy",
+]
+
+[project.optional-dependencies]
+bpe = ["tokenizers"]
+data = ["pyarrow", "huggingface_hub"]
+all = ["tokenizers", "pyarrow", "huggingface_hub"]
+
+[project.scripts]
+text-jepa-train = "text_jepa.train:main"
+text-jepa-infer = "text_jepa.infer:main"
+text-jepa-benchmark = "text_jepa.benchmark:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
