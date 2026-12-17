@@ -10,6 +10,7 @@ training_checkpoint_*.pt
 # Datasets / tokenized corpora
 data/
 fineweb_edu_snapshot/
+fineweb_edu_snapshot100m/
 tokenized_fineweb/
 *.parquet
 *.npy

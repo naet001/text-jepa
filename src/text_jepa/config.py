@@ -71,6 +71,32 @@ def wikitext_config():
     return Config()
 
 
+def fineweb100m_config():
+    """~100M-parameter FineWeb-Edu preset (BPE-16k, total = context encoder
+    + EMA target encoder + predictor). d512/11L encoder + w256/6L predictor
+    = 99.9M total / 56.7M trainable. Deeper rather than wider so step cost
+    stays close to the 8-layer FineWeb preset on a T4.
+    """
+    return Config(
+        seq_len=256,
+        vocab_size=16384,
+        tokenizer="bpe",
+        d_model=512,
+        n_heads=8,
+        n_layers=11,
+        predictor_width=256,
+        predictor_layers=6,
+        n_spans_max=8,
+        span_min=8,
+        span_max=20,
+        max_steps=12200,       # 32*256*12200 ~= 100M tokens seen; --fit-steps-to-budget may trim to the 3h budget
+        warmup_steps=200,
+        time_budget_seconds=10800,  # ~3h target for the main run
+        checkpoint_every=500,       # periodic training checkpoints (with optimizer) for resume
+        resume_from_checkpoint=True,
+    )
+
+
 def fineweb_config():
     """The scaled FineWeb-Edu preset (BPE-16k) from ``text-jepa-fineweb.ipynb``."""
     return Config(
@@ -107,5 +133,6 @@ def smoke_config():
 PRESETS = {
     "wikitext": wikitext_config,
     "fineweb": fineweb_config,
+    "fineweb100m": fineweb100m_config,
     "smoke": smoke_config,
 }
