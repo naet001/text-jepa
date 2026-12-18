@@ -272,12 +272,50 @@ def main(argv=None):
     ap.add_argument("--chat", action="store_true", help="interactive respond loop (Ctrl-D/Ctrl-C to exit)")
     ap.add_argument("--chunk-stride", type=int, default=None,
                     help="tokens between chunk starts for >seq_len inputs (default: seq_len, no overlap)")
+    ap.add_argument("--decode", metavar="TEXT", help="encode TEXT and decode text from its latents (needs --decoder)")
+    ap.add_argument("--reason", metavar="TEXT", help="run the P4 reasoning controller on TEXT")
+    ap.add_argument("--decoder", default=None, help="latent-decoder checkpoint (P2), default: models/decoder.pt if present")
+    ap.add_argument("--memory", default=None, help="external memory index (P1), default: models/memory_ft.pt if present")
+    ap.add_argument("--max-new", type=int, default=64)
     args = ap.parse_args(argv)
 
     device = torch.device(args.device)
     ckpt_path = find_checkpoint(args.checkpoint)
     model, tok, cfg, _ckpt = load_model(ckpt_path, device=device)
     ctx_enc, tgt_enc, pred = model.context_encoder, model.target_encoder, model.predictor
+
+    if args.decode or args.reason:
+        from pathlib import Path as _P
+
+        from .decoder import CausalLatentDecoder
+        from .memory import ExternalMemory
+        from .reason import ReasoningController
+
+        dec_path = args.decoder or ("models/decoder.pt" if _P("models/decoder.pt").exists() else None)
+        if dec_path is None:
+            raise SystemExit("--decode/--reason need a decoder checkpoint: train scripts/train_decoder.py or pass --decoder")
+        decoder = CausalLatentDecoder.load(dec_path, cfg, device=str(device))
+        mem_path = args.memory or ("models/memory_ft.pt" if _P("models/memory_ft.pt").exists() else None)
+        memory = ExternalMemory.load(mem_path) if mem_path else None
+        predictor2 = verifier = None
+        if args.reason:
+            from .predictor2 import PredictorV2
+            from .verifier import Verifier
+
+            predictor2 = PredictorV2(cfg, len(tok.vocab), pad_id=tok.pad_id).to(device)
+            verifier = Verifier(cfg.d_model).to(device)
+        ctrl = ReasoningController(model, tok, cfg, memory=memory, decoder=decoder,
+                                   predictor2=predictor2, verifier=verifier, device=str(device))
+        text = args.reason or args.decode
+        result = ctrl.respond(text, max_new=args.max_new,
+                              use_reasoning=bool(args.reason and predictor2 is not None))
+        print(f"\ninput: {text}")
+        print(f"retrieved: {result['retrieved'][:2]}")
+        print(f"output: {result['text']}")
+        if args.reason:
+            print(f"reasoning: candidates={result.get('candidates', 0)} "
+                  f"used={result.get('used_reasoning', False)} fallback={result.get('fallback', False)}")
+        return 0
 
     if args.respond or args.chat:
         encoder = ctx_enc if args.encoder == "context" else tgt_enc
