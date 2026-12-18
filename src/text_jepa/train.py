@@ -228,6 +228,11 @@ def main(argv=None):
 
     if len(train_data) == 0 or len(val_data) == 0:
         raise SystemExit("no train/val sequences — check --data-dir (or use --preset smoke for the sample fallback)")
+    if cfg.min_train_sequences and len(train_data) < cfg.min_train_sequences:
+        raise SystemExit(
+            f"only {len(train_data)} train sequences (< min_train_sequences={cfg.min_train_sequences}); "
+            "the FineWeb snapshot was probably not found (check --data-dir) and training would "
+            "silently fall back to built-in sample text")
 
     model = TextJEPA(cfg, len(tokenizer.vocab), pad_id=tokenizer.pad_id).to(device)
     n_ctx = sum(p.numel() for p in model.context_encoder.parameters())

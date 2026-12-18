@@ -37,7 +37,18 @@ class Config:
     lambda_token: float = 0.1  # optional MLM-style token anchor through the predictor; 0 = pure JEPA
     # ----- EMA target encoder -----
     ema_start: float = 0.996
-    ema_end: float = 1.0
+    ema_end: float = 0.9995    # never 1.0: a frozen target stops tracking a moving context encoder
+    # ----- encoder-latent anti-collapse (P0 fix: VICReg previously saw predictor outputs only) -----
+    lambda_var_enc: float = 5.0
+    lambda_cov_enc: float = 1.0
+    min_train_sequences: int = 0   # >0 (FineWeb presets): abort if packing yields fewer sequences
+    # ----- expanded architecture (P1-P4; sibling modules, old checkpoints unaffected) -----
+    memory_top_k: int = 4
+    decoder_layers: int = 4
+    decoder_heads: int = 8
+    decoder_ff_mult: int = 4
+    n_candidate_futures: int = 8
+    reasoning_steps: int = 3
     # ----- optimisation -----
     batch_size: int = 32
     max_steps: int = 300
@@ -94,6 +105,7 @@ def fineweb100m_config():
         time_budget_seconds=10800,  # ~3h target for the main run
         checkpoint_every=500,       # periodic training checkpoints (with optimizer) for resume
         resume_from_checkpoint=True,
+        min_train_sequences=10000,
     )
 
 
@@ -116,6 +128,7 @@ def fineweb_config():
         time_budget_seconds=10800,  # ~3h target for the main run
         checkpoint_every=500,       # periodic training checkpoints (with optimizer) for resume
         resume_from_checkpoint=True,
+        min_train_sequences=10000,
     )
 
 

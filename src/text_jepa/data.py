@@ -152,7 +152,7 @@ def find_snapshot_dir(data_dir=None):
             continue
         for train_path in sorted(root.rglob("train.parquet")):
             parent = train_path.parent
-            if parent.name == "fineweb_edu_snapshot" and \
+            if parent.name.startswith("fineweb_edu_snapshot") and \
                (parent / "val.parquet").exists() and (parent / "test.parquet").exists():
                 return parent
         # also accept pointing straight at the snapshot dir

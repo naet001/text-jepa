@@ -20,6 +20,12 @@ bpe = ["tokenizers"]
 data = ["pyarrow", "huggingface_hub"]
 all = ["tokenizers", "pyarrow", "huggingface_hub"]
 
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
 [project.scripts]
 text-jepa-train = "text_jepa.train:main"
 text-jepa-infer = "text_jepa.infer:main"

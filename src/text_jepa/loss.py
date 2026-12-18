@@ -50,13 +50,18 @@ def compute_loss(model, batch, cfg=None):
     latent_loss = (diff2 * mask).sum() / mask.sum().clamp(min=1)
     flat = pred_latents[mask]
     var_term, cov_term = variance_covariance_loss(flat)
+    flat_enc = (ctx_latents * batch["context_mask"].unsqueeze(-1)).reshape(-1, ctx_latents.size(-1))
+    flat_enc = flat_enc[batch["context_mask"].reshape(-1)]
+    var_enc, cov_enc = variance_covariance_loss(flat_enc)
     token_loss = pred_latents.new_zeros(())
     if cfg.lambda_token > 0:
         logits = model.predictor.lm_head(pred_latents)
         token_loss = F.cross_entropy(logits[mask], batch["target_ids"][mask])
     total = latent_loss + cfg.lambda_var * var_term + cfg.lambda_cov * cov_term \
-        + cfg.lambda_token * token_loss
+        + cfg.lambda_token * token_loss \
+        + cfg.lambda_var_enc * var_enc + cfg.lambda_cov_enc * cov_enc
     parts = {"total": float(total.detach()), "latent": float(latent_loss.detach()),
              "var": float(var_term.detach()), "cov": float(cov_term.detach()),
+             "var_enc": float(var_enc.detach()), "cov_enc": float(cov_enc.detach()),
              "token": float(token_loss.detach())}
     return total, parts
