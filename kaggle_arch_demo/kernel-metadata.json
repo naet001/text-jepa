@@ -1,0 +1,17 @@
+{
+  "id": "nommohhayab/text-jepa-arch-p1p4",
+  "title": "text-jepa-arch-p1p4",
+  "code_file": "text-jepa-arch-0010.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "nommohhayab/fineweb-edu-snapshot-100m",
+    "nommohhayab/text-jepa-arch-0010"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

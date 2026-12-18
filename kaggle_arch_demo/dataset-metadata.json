@@ -1,0 +1,11 @@
+{
+  "id": "nommohhayab/text-jepa-arch-0010",
+  "licenses": [{"name": "MIT"}],
+  "title": "Text JEPA Expanded Architecture (P1-P4) Demo",
+  "description": "Demonstrates the expanded architecture sibling modules (P1-P4) for Text JEPA: External/Working Memory, Causal Latent Decoder, Predictor V2 + Verifier, and Reasoning Controller. Runs as a smoke test with TEXT_JEPA_SMOKE=1.",
+  "subtitle": "P1-P4 sibling modules demo",
+  "isPrivate": false,
+  "keywords": ["jepa", "self-supervised-learning", "pytorch", "transformer", "memory", "reasoning"],
+  "collaborators": [],
+  "data": []
+}
