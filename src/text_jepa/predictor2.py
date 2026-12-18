@@ -29,7 +29,7 @@ class PredictorV2(nn.Module):
             d_model=self.width, nhead=int(cfg.n_heads),
             dim_feedforward=4 * self.width, dropout=float(cfg.dropout),
             activation="gelu", batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, num_layers=int(cfg.predictor_layers))
+        self.encoder = nn.TransformerEncoder(layer, num_layers=int(cfg.predictor_layers), enable_nested_tensor=False)
         self.out_proj = nn.Linear(self.width, self.d_model)
         self.lm_head = nn.Linear(self.d_model, vocab_size)
 

@@ -33,7 +33,7 @@ class Backbone(nn.Module):
         layer = nn.TransformerEncoderLayer(d_model=d_model, nhead=n_heads,
                                            dim_feedforward=4 * d_model, dropout=dropout,
                                            activation="gelu", batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers)
+        self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers, enable_nested_tensor=False)
         self.final_norm = nn.LayerNorm(d_model)
 
     def forward(self, ids, positions, valid_mask):
@@ -52,7 +52,7 @@ class Predictor(nn.Module):
         layer = nn.TransformerEncoderLayer(d_model=width, nhead=n_heads,
                                            dim_feedforward=4 * width, dropout=dropout,
                                            activation="gelu", batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers)
+        self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers, enable_nested_tensor=False)
         self.out_proj = nn.Linear(width, d_model)
         self.lm_head = nn.Linear(d_model, vocab_size)  # optional token anchor
 
